@@ -7,7 +7,6 @@ import type { RoundResult, ScreenState } from './types/game';
 
 const ROUNDS_PER_GAME = 5;
 const RARE_ROUND_INDEX = 4; // 5번째 문제(0-based index 4)에 rare 고정
-const AVG_POOL_KEY = 'eolmagame_avg_scores_v1';
 const CLOSE_ERROR_LIMIT = 10; // 오차 10% 이하일 때 폭죽 발사
 
 interface FloatingMark {
@@ -214,19 +213,6 @@ function getQuestionsFromUrl(): QuestionItem[] | null {
   return matched.length === ROUNDS_PER_GAME ? matched : null;
 }
 
-function loadSavedScores(): number[] {
-  if (typeof window === 'undefined') return [312, 278, 345, 224];
-  try {
-    const parsed = JSON.parse(localStorage.getItem(AVG_POOL_KEY) || 'null');
-    if (Array.isArray(parsed) && parsed.length > 0 && parsed.every((x) => typeof x === 'number')) {
-      return parsed;
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return [312, 278, 345, 224];
-}
-
 export function App() {
   const [screen, setScreen] = useState<ScreenState>('intro');
   const [deck, setDeck] = useState<QuestionItem[]>(() => getQuestionsFromUrl() ?? pickGameDeck(ROUNDS_PER_GAME));
@@ -237,7 +223,6 @@ export function App() {
   const [currentResult, setCurrentResult] = useState<RoundResult | null>(null);
   const [results, setResults] = useState<RoundResult[]>([]);
 
-  const [participantScores, setParticipantScores] = useState<number[]>(() => loadSavedScores());
   const [copiedText, setCopiedText] = useState<string>('');
 
   const activeQuestion = deck[currentIndex] ?? QUESTIONS[0];
@@ -247,7 +232,7 @@ export function App() {
     [activeQuestion]
   );
 
-useEffect(() => {
+  useEffect(() => {
     if (activeQuestion) {
       setGuessInput('0');
       setCurrentResult(null);
@@ -266,14 +251,6 @@ useEffect(() => {
   );
 
   const resultTier = useMemo(() => getPriceSenseTier(totalScore), [totalScore]);
-
-  const averageScore = useMemo(() => {
-    if (participantScores.length === 0) return 0;
-    const sum = participantScores.reduce((acc, s) => acc + s, 0);
-    return Math.round(sum / participantScores.length);
-  }, [participantScores]);
-
-  const averageTier = useMemo(() => getPriceSenseTier(averageScore), [averageScore]);
 
   const numericGuess = useMemo(() => {
     const cleaned = Number(guessInput.replace(/[^0-9]/g, ''));
@@ -330,14 +307,6 @@ useEffect(() => {
     if (currentIndex + 1 < deck.length) {
       setCurrentIndex((prev) => prev + 1);
     } else {
-      const finalSum = updatedResults.reduce((acc, item) => acc + item.score, 0);
-      const nextScores = [...participantScores, finalSum];
-      setParticipantScores(nextScores);
-      try {
-        localStorage.setItem(AVG_POOL_KEY, JSON.stringify(nextScores));
-      } catch {
-        // ignore storage errors
-      }
       setScreen('result');
     }
   };
@@ -406,7 +375,7 @@ useEffect(() => {
             </div>
           )}
 
-     <div className="pt-1 flex flex-col items-center gap-3">
+          <div className="pt-1 flex flex-col items-center gap-3">
             <button
               type="button"
               onClick={() => startGame(isSharedDeck)}
@@ -414,7 +383,7 @@ useEffect(() => {
             >
               {isSharedDeck ? '친구와 같은 문제 시작하기' : '게임 시작하기'}
             </button>
-  
+
             <br />
             <TotalVisitorsBadge />
           </div>
@@ -502,22 +471,22 @@ useEffect(() => {
 
           {!currentResult ? (
             <form onSubmit={handleConfirmAnswer} className="space-y-5">
-             <div className="rounded-[2rem] bg-amber-50/90 border-2 border-sky-300 focus-within:border-sky-500 p-5 sm:p-6 space-y-2 text-center shadow-inner">
-  <div className="flex items-center justify-center text-xs text-slate-500">
-    <span>예상 금액 직접 입력(원)</span>
-  </div>
-  <input
-    type="text"
-    inputMode="numeric"
-    value={guessInput}
-    onChange={(e) => setGuessInput(formatCommaNumber(e.target.value))}
-    aria-label="예상 금액 입력"
-    className="w-full bg-transparent text-3xl sm:text-4xl font-black text-slate-900 outline-none tracking-tight text-center py-1"
-  />
-  <div className="text-base sm:text-lg font-extrabold text-sky-700 text-center">
-    {formatWon(numericGuess)}
-  </div>
-</div>
+              <div className="rounded-[2rem] bg-amber-50/90 border-2 border-sky-300 focus-within:border-sky-500 p-5 sm:p-6 space-y-2 text-center shadow-inner">
+                <div className="flex items-center justify-center text-xs text-slate-500">
+                  <span>예상 금액 직접 입력(원)</span>
+                </div>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={guessInput}
+                  onChange={(e) => setGuessInput(formatCommaNumber(e.target.value))}
+                  aria-label="예상 금액 입력"
+                  className="w-full bg-transparent text-3xl sm:text-4xl font-black text-slate-900 outline-none tracking-tight text-center py-1"
+                />
+                <div className="text-base sm:text-lg font-extrabold text-sky-700 text-center">
+                  {formatWon(numericGuess)}
+                </div>
+              </div>
 
               <div className="space-y-2.5">
                 <div className="text-xs text-slate-500 text-center">
@@ -653,14 +622,6 @@ useEffect(() => {
                 / {deck.length * 100}점
               </span>
             </div>
-
-            <p className="text-xs sm:text-sm text-slate-600">
-              참여자 평균:{' '}
-              <strong className="text-sky-800">
-                {averageScore}점 ({averageTier.grade}등급 · {averageTier.name})
-              </strong>{' '}
-              <span className="text-xs text-slate-500">({participantScores.length}회 기록 반영)</span>
-            </p>
           </div>
         </div>
 
@@ -706,6 +667,7 @@ useEffect(() => {
             새로 시작
           </button>
         </div>
+
         <footer className="pt-3 pb-1 text-center">
           <a
             href="mailto:ovartang@gmail.com?subject=%5B%EC%96%BC%EB%A7%88%EA%B2%9C%5D%20%EA%B4%91%EA%B3%A0%C2%B7%EC%A0%9C%ED%9C%B4%20%EB%AC%B8%EC%9D%98"
