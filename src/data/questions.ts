@@ -228,7 +228,7 @@ export const QUESTIONS: QuestionItem[] = [
   {
     id: 13,
     category: '부동산 · 서울',
-    tier: 'rare',
+    tier: 'normal',
     priceKind: 'market',
     title: '서울 강남구 청담동 ‘청담르엘’ 국민평수(34평 · 84㎡) 매매 시세는?',
     subtitle: '내 통장 잔고랑 대화하기 싫어지는 청담 신축 네임드',
@@ -412,7 +412,7 @@ export const QUESTIONS: QuestionItem[] = [
   {
     id: 43,
     category: '스마트폰',
-    tier: 'rare',
+    tier: 'normal',
     priceKind: 'sale',
     title: '아이폰 17 프로 256GB 국내 출고가는?',
     subtitle: '카메라 섬만 봐도 “아, 올해도 못 참겠네” 싶은 시그니처',
@@ -484,7 +484,7 @@ export const QUESTIONS: QuestionItem[] = [
   {
     id: 47,
     category: '부동산 · 상가',
-    tier: 'rare',
+    tier: 'normal',
     priceKind: 'market',
     title: '홍대 레드로드 중심상권 1층(전용 20평) 상가 월세는?',
     subtitle: '행인 발소리 들릴 때마다 “장사 잘되겠네” 대신 임대료가 떠오르는 자리',
