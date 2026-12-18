@@ -496,23 +496,22 @@ export function App() {
 
           {!currentResult ? (
             <form onSubmit={handleConfirmAnswer} className="space-y-5">
-              <div className="rounded-[2rem] bg-amber-50/90 border-2 border-sky-300 focus-within:border-sky-500 p-5 sm:p-6 space-y-2 text-center shadow-inner">
-                <div className="flex items-center justify-between text-xs text-slate-500">
-                  <span>예상 금액 직접 입력(원)</span>
-                  <span className="text-amber-700 font-semibold">{activeQuestion.unitHint}</span>
-                </div>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={guessInput}
-                  onChange={(e) => setGuessInput(formatCommaNumber(e.target.value))}
-                  aria-label="예상 금액 입력"
-                  className="w-full bg-transparent text-3xl sm:text-4xl font-black text-slate-900 outline-none tracking-tight text-center py-1"
-                />
-                <div className="text-base sm:text-lg font-extrabold text-sky-700 text-center">
-                  {formatWon(numericGuess)}
-                </div>
-              </div>
+             <div className="rounded-[2rem] bg-amber-50/90 border-2 border-sky-300 focus-within:border-sky-500 p-5 sm:p-6 space-y-2 text-center shadow-inner">
+  <div className="flex items-center justify-center text-xs text-slate-500">
+    <span>예상 금액 직접 입력(원)</span>
+  </div>
+  <input
+    type="text"
+    inputMode="numeric"
+    value={guessInput}
+    onChange={(e) => setGuessInput(formatCommaNumber(e.target.value))}
+    aria-label="예상 금액 입력"
+    className="w-full bg-transparent text-3xl sm:text-4xl font-black text-slate-900 outline-none tracking-tight text-center py-1"
+  />
+  <div className="text-base sm:text-lg font-extrabold text-sky-700 text-center">
+    {formatWon(numericGuess)}
+  </div>
+</div>
 
               <div className="space-y-2.5">
                 <div className="text-xs text-slate-500 text-center">
