@@ -247,12 +247,18 @@ export function App() {
     [activeQuestion]
   );
 
-  useEffect(() => {
+useEffect(() => {
     if (activeQuestion) {
       setGuessInput('0');
       setCurrentResult(null);
     }
   }, [activeQuestion, currentIndex, screen]);
+
+  useEffect(() => {
+    if (screen === 'result') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+  }, [screen]);
 
   const totalScore = useMemo(
     () => results.reduce((acc, item) => acc + item.score, 0),
